@@ -366,3 +366,10 @@ h2{font-size:clamp(44px,6vw,96px);line-height:1.25}
   .lensing .lens-st>.eye-tx .eye-go{position:absolute;right:0;bottom:84px;margin:0}
   .lensing .lens-st>.eye-tx .eye-role{position:absolute;right:0;bottom:128px;margin:0}
 }
+
+/* بكرة الفيلم خلف الراس: طبقة لحالها تدور مع التمرير */
+.reel{position:absolute;left:0;top:0;z-index:6;display:none;transform-origin:0 0;pointer-events:none;overflow:visible;fill:var(--dark);stroke:none}
+.reel path{stroke:none}.reel-g path{stroke:var(--dark)}.reel mask path[stroke]{stroke:#000}
+.bye .reel{fill:var(--lit)}.bye .reel-g path{stroke:var(--lit)}
+.reel mask [fill="none"]{stroke:#000}.reel mask circle:not([fill]),.reel mask path:not([fill]){fill:#000}
+.js .reel{display:block}

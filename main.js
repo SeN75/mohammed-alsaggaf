@@ -72,7 +72,7 @@
     mm.add({wide:WIDE,small:'(max-width: 820px)',calm:CALM,hover:HOVER},function(ctx){
       var c=ctx.conditions, undo=[];
       if(c.wide&&c.hover) undo.push(credits(c.calm));
-      if(c.calm) return function(){undo.forEach(function(f){f&&f()})};
+      if(c.calm){undo.push(still());return function(){undo.forEach(function(f){f&&f()})}}
       root.classList.add('moving');root.classList.toggle('wide',c.wide);
       undo.push(lens());
       undo.push(vision(c.small));
@@ -138,14 +138,22 @@
   /* العدسة: نفس الحساب للدخول من النظارة والخروج منها. L=0 الصورة كاملة، L=1 داخل العدسة */
   var cl=function(x){return x<0?0:x>1?1:x},smo=function(x){x=cl(x);return x*x*(3-2*x)},mix=function(a,b,t){return a+(b-a)*t};
   function optic(frame,eye,inner){
-    var im=$('img',eye),m;
+    var im=$('img',eye),re=eye.parentNode.querySelector('.reel'),rg=$('.reel-g',re),m;
     return {
-      size:function(){var w=frame.clientWidth,h=frame.clientHeight,tall=w/h<=1,iw=tall?1300:3200,ih=tall?2600:1800,q=Math.max(w/iw,h/ih);m={w:w,h:h,o:inner.offsetHeight-h,iw:iw*q,ih:ih*q,x:(w-iw*q)*(tall?.5:.12),y:(h-ih*q)*(tall?.62:.5),lx:tall?.533:.3529,ly:tall?.58:.483,lw:(tall?.17:.095)*iw*q};im.style.width=m.iw+'px';im.style.height=m.ih+'px'},
+      size:function(){var w=frame.clientWidth,h=frame.clientHeight,tall=w/h<=1,iw=tall?1300:3200,ih=tall?2600:1800,q=Math.max(w/iw,h/ih);m={w:w,h:h,o:inner.offsetHeight-h,iw:iw*q,ih:ih*q,x:(w-iw*q)*(tall?.5:.12),y:(h-ih*q)*(tall?.62:.5),lx:tall?.533:.3529,ly:tall?.58:.483,lw:(tall?.17:.095)*iw*q};im.style.width=m.iw+'px';im.style.height=m.ih+'px';
+        var S=(tall?1300:1800)*q;m.rx=(tall?0:170)*q+S*50/512;m.ry=(tall?880:0)*q-S*22/512;re.style.width=re.style.height=S*412/512+'px'},
       draw:function(L){
         var ox=m.x+m.lx*m.iw,oy=m.y+m.ly*m.ih,e=L*L*(1.6-.6*L),z=Math.pow(Math.max(m.w,m.h*1.3)*3.4/m.lw,e),k=smo(L*1.15),tx=mix(ox,m.w/2,k),ty=mix(oy,m.h/2,k),h=cl(m.lw*1.5*z/m.w);
         im.style.transform='translate('+(tx-m.lx*m.iw*z)+'px,'+(ty-m.ly*m.ih*z)+'px) scale('+z+')';eye.style.visibility=L>=1?'hidden':'visible';
+        re.style.visibility=L>.8?'hidden':'inherit';re.style.transform='translate('+(tx-(m.lx*m.iw-m.rx)*z)+'px,'+(ty-(m.ly*m.ih-m.ry)*z)+'px) scale('+z+')';rg.setAttribute('transform','rotate('+(-L*300).toFixed(2)+' 256 184)');
         inner.style.transform=h>=1?'':'translate('+(tx-m.w/2*h)+'px,'+(m.o+ty-(m.o+m.h/2)*h)+'px) scale('+h+')'},
-      kill:function(){[im,eye,inner].forEach(function(n){n.removeAttribute('style')})}};
+      kill:function(){[im,eye,inner,re].forEach(function(n){n.removeAttribute('style')});rg.removeAttribute('transform')}};
+  }
+  /* تقليل الحركة: البكرة ثابتة في مكانها خلف الراس */
+  function still(){
+    var put=function(){$$('.reel').forEach(function(re){var b=re.parentNode.querySelector('.eye img'),w=b.clientWidth,h=b.clientHeight,tall=innerWidth/innerHeight<=1,iw=tall?1300:3200,ih=tall?2600:1800,q=Math.max(w/iw,h/ih),S=(tall?1300:1800)*q;
+      re.style.width=re.style.height=S*412/512+'px';re.style.transform='translate('+((w-iw*q)*.12+(tall?0:170)*q+S*50/512)+'px,'+((h-ih*q)*.5+(tall?880:0)*q-S*22/512)+'px)'})};
+    put();addEventListener('resize',put);return function(){removeEventListener('resize',put);$$('.reel').forEach(function(r){r.removeAttribute('style')})};
   }
   function lens(){
     root.classList.add('lensing');
