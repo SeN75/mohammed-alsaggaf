@@ -48,7 +48,7 @@ a{color:inherit;text-underline-offset:5px}
 <script>
 (function(){
 var E=function(i){return document.getElementById(i)},g=E('g'),b=E('b'),m=E('m'),c=E('c'),S='cut',R=1000000,file;
-var get=function(){return file||(file=fetch('reel.bin?v=d5c34e2f').then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).catch(function(e){file=null;throw new Error('net')}))};
+var get=function(){return file||(file=fetch('reel.bin?v=1abfa7c5').then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).catch(function(e){file=null;throw new Error('net')}))};
 var norm=function(s){return s.normalize('NFKC').toLowerCase().replace(/[٠-٩]/g,function(d){return d.charCodeAt(0)-1632}).replace(/[^a-z0-9]/g,'')};
 var derive=function(code,salt){return crypto.subtle.importKey('raw',new TextEncoder().encode(norm(code)),'PBKDF2',false,['deriveBits']).then(function(k){return crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:salt,iterations:R},k,256)})};
 var open=function(buf,raw){return crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']).then(function(k){return crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(buf,16,12)},k,new Uint8Array(buf,28))}).then(function(z){return new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text()})};

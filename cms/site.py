@@ -92,6 +92,7 @@ class Site:
         for d in order(d0) if d0 else []:
             if not d.is_dir():continue
             o=info(d,d.name);t=o.get('t') or title(d.name)[0];e=o.get('en','');A,B={},{}
+            if yes(o.get('hide','')) or any(len(h)>3 and h in norm(t) for h in s.cf['hide']):continue
             for f in imgs(d):
                 n=norm(f.stem);k=(re.search(r'\d+',n) or ['1'])[0]
                 if n.startswith('قبل'):A[k]=f
