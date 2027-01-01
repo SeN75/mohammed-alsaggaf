@@ -1,0 +1,35 @@
+name: حدّث الموقع من Drive
+on:
+  schedule:
+    - cron: '17 */3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: update
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DRIVE_FOLDER: ${{ secrets.DRIVE_FOLDER }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install -q numpy pillow pillow-heif
+          command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+      - run: python cms/site.py --site . --tpl main --from "$DRIVE_FOLDER"
+      - name: انشر لو فيه تغيير
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add m index.html en.html
+          git diff --cached --quiet && exit 0
+          git -c user.name=site-update -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Update content from Drive"
+          git pull --rebase -q
+          git push
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" >/dev/null || true
