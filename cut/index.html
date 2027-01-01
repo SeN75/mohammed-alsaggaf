@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<title>محمد السقاف</title>
+<link rel="icon" href="../a/icon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:Rakkas;src:url(../a/rak-ar.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Readex;font-weight:160 700;src:url(../a/rdx-ar.woff2) format("woff2");unicode-range:U+0600-06FF,U+200C-200E;font-display:swap}
+@font-face{font-family:Readex;font-weight:160 700;src:url(../a/rdx-la.woff2) format("woff2");unicode-range:U+0000-00FF;font-display:swap}
+:root{--dark:#160406;--red:#A31621;--lit:#C1121F;--ink:#111;--paper:#F3E9E2}
+*{box-sizing:border-box;margin:0}
+html,body{min-height:100%;overflow-x:clip}
+body{min-height:100svh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:24px;background:var(--red);color:var(--paper);font:400 17px/1.7 Readex,Tahoma,sans-serif}
+main{width:min(460px,100%)}
+.top,.bot{height:44px;background:repeating-linear-gradient(115deg,var(--paper) 0 40px,var(--ink) 40px 80px)}
+.top{transform-origin:100% 100%;transform:rotate(7deg);transition:transform .5s cubic-bezier(.3,1.3,.5,1)}
+.bot{background:repeating-linear-gradient(65deg,var(--paper) 0 40px,var(--ink) 40px 80px)}
+.shut .top{transform:none;transition:transform .13s cubic-bezier(.7,0,1,.6)}
+form{padding:30px 28px 28px;background:var(--dark)}
+h1{font:400 clamp(46px,13vw,66px)/1 Rakkas,serif}
+label{display:block;margin:14px 0 8px}
+.r{display:flex;gap:10px}
+input{flex:1;min-width:0;height:54px;padding:0 14px;border:2px solid var(--paper);border-radius:0;background:none;color:var(--paper);font:500 18px Readex,sans-serif;text-align:left;direction:ltr}
+button{height:54px;padding:0 24px;border:0;border-radius:0;background:var(--lit);color:var(--paper);font:600 17px Readex,Tahoma,sans-serif;cursor:pointer}
+button:hover{background:var(--paper);color:var(--ink)}
+button:disabled{opacity:.6;cursor:default}
+:focus-visible{outline:3px solid var(--paper);outline-offset:3px}
+#m{min-height:30px;margin-top:12px}
+a{color:inherit;text-underline-offset:5px}
+.no{animation:no .35s}
+@keyframes no{25%{transform:translateX(9px)}50%{transform:translateX(-7px)}75%{transform:translateX(4px)}}
+@media (prefers-reduced-motion:reduce){.top{transition:none!important}.no{animation:none}}
+</style>
+</head>
+<body>
+<main id="g">
+<div class="top" aria-hidden="true"></div><div class="bot" aria-hidden="true"></div>
+<form id="f"><h1>موقع مغلق</h1>
+<label for="c">اكتب الكود عشان تدخل</label>
+<div class="r"><input id="c" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" required><button id="b">ادخل</button></div>
+<p id="m" role="status"></p>
+<a href="../">ارجع للموقع</a></form>
+</main>
+<script>
+(function(){
+var E=function(i){return document.getElementById(i)},g=E('g'),b=E('b'),m=E('m'),c=E('c'),S='cut',R=1000000,file;
+var get=function(){return file||(file=fetch('reel.bin?v=d5c34e2f').then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).catch(function(e){file=null;throw new Error('net')}))};
+var norm=function(s){return s.normalize('NFKC').toLowerCase().replace(/[٠-٩]/g,function(d){return d.charCodeAt(0)-1632}).replace(/[^a-z0-9]/g,'')};
+var derive=function(code,salt){return crypto.subtle.importKey('raw',new TextEncoder().encode(norm(code)),'PBKDF2',false,['deriveBits']).then(function(k){return crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:salt,iterations:R},k,256)})};
+var open=function(buf,raw){return crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']).then(function(k){return crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(buf,16,12)},k,new Uint8Array(buf,28))}).then(function(z){return new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text()})};
+var show=function(h){g.classList.add('shut');setTimeout(function(){document.open();document.write(h);document.close()},420)};
+var hex=function(a){return Array.from(new Uint8Array(a),function(x){return x.toString(16).padStart(2,'0')}).join('')};
+var busy=function(v,t){b.disabled=v;m.textContent=t||''};
+var keep;try{keep=sessionStorage.getItem(S)}catch(e){}
+if(!self.DecompressionStream||!self.crypto||!crypto.subtle){busy(true,'متصفحك قديم. حدّثه وجرّب مرة ثانية.');return}
+if(keep){busy(true,'لحظة، نفتحها لك');get().then(function(u){return open(u,Uint8Array.from(keep.match(/../g),function(x){return parseInt(x,16)}))}).then(show).catch(function(e){if(e.message!='net')try{sessionStorage.removeItem(S)}catch(_){}busy(false,'اكتب الكود مرة ثانية')})}
+else get().catch(function(){});
+E('f').addEventListener('submit',function(e){e.preventDefault();if(b.disabled)return;busy(true,'لحظة، نفتحها لك');var raw;
+get().then(function(u){return derive(c.value,new Uint8Array(u,0,16)).then(function(r){raw=r;return open(u,r)})}).then(function(h){try{sessionStorage.setItem(S,hex(raw))}catch(_){}show(h)}).catch(function(x){
+busy(false,x.message=='net'?'ما قدرنا نحمّل الصفحة. شيّك على النت وجرّب.':'الكود غلط. تأكد منه وجرّب مرة ثانية.');g.classList.remove('no');void g.offsetWidth;g.classList.add('no');c.select()})});
+})();
+</script>
+</body>
+</html>
